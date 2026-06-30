@@ -1,0 +1,63 @@
+<script setup>
+import { computed, ref } from 'vue';
+
+import DropdownMenu from '../common/DropdownMenu.vue';
+
+const props = defineProps({
+  user: {
+    type: Object,
+    required: true
+  },
+  editable: {
+    type: Boolean,
+    default: true
+  },
+  eyebrow: {
+    type: String,
+    default: '个人收藏中心'
+  }
+});
+const emit = defineEmits(['edit', 'copied', 'createPublicPage']);
+
+const menuOpen = ref(false);
+const hasPublicPage = computed(() => Boolean(props.user.username));
+const publicUrl = computed(() =>
+  hasPublicPage.value ? `${window.location.origin}/users/${props.user.username}` : ''
+);
+const avatarText = computed(() => (props.user.displayName || props.user.username || 'M').slice(0, 1));
+
+async function copyUrl() {
+  await navigator.clipboard.writeText(publicUrl.value);
+  emit('copied', '公开收藏夹链接已复制');
+}
+</script>
+
+<template>
+  <section class="profile-summary-card">
+    <div class="profile-avatar">{{ avatarText }}</div>
+    <div class="profile-summary-main">
+      <p class="eyebrow">{{ eyebrow }}</p>
+      <h1>{{ user.displayName }}</h1>
+      <p>{{ user.bio || '还没有填写收藏方向。' }}</p>
+      <div v-if="hasPublicPage" class="public-url-row">
+        <span>{{ publicUrl }}</span>
+        <button class="copy-button" type="button" title="复制公开页面路径" @click="copyUrl">
+          COPY
+        </button>
+      </div>
+      <div v-else-if="editable" class="public-url-create">
+        <p class="public-url-placeholder">尚未创建公开收藏页</p>
+        <button class="secondary-button public-create-button" type="button" @click="emit('createPublicPage')">
+          创建公开收藏页
+        </button>
+      </div>
+      <p v-else class="public-url-placeholder">尚未创建公开收藏页</p>
+    </div>
+    <DropdownMenu v-if="editable" :open="menuOpen" @toggle="menuOpen = !menuOpen">
+      <button class="menu-item" type="button" @click="emit('edit'); menuOpen = false">
+        <span>EDIT</span>
+        修改个人信息
+      </button>
+    </DropdownMenu>
+  </section>
+</template>
