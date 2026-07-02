@@ -194,15 +194,14 @@
   }
 
   .home-page {
-    @apply text-slate-200;
-    background:
-      radial-gradient(circle at 20% 12%, rgba(20, 184, 166, 0.2), transparent 30%),
-      linear-gradient(180deg, #061422 0%, #0c1828 58%, #f4f7fb 58%, #f4f7fb 100%);
+    @apply bg-slate-100 text-slate-900;
   }
 
   .hero-section {
-    @apply grid items-center gap-10 px-5 py-16 md:px-[5vw] lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-[6vw] lg:py-24;
-    min-height: calc(100vh - 77px);
+    @apply grid items-center gap-10 px-5 py-12 md:px-[5vw] md:py-16 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-[6vw] lg:py-20;
+    background:
+      radial-gradient(circle at 20% 12%, rgba(20, 184, 166, 0.2), transparent 30%),
+      linear-gradient(180deg, #061422 0%, #0c1828 100%);
   }
 
   .hero-copy {
@@ -227,7 +226,7 @@
   }
 
   .hero-visual {
-    @apply relative grid min-h-[430px] gap-4 rounded-3xl border border-slate-400/25 bg-slate-950/70 p-4 shadow-hero lg:grid-cols-[0.92fr_1fr];
+    @apply relative grid gap-4 rounded-3xl border border-slate-400/25 bg-slate-950/70 p-4 shadow-hero lg:grid-cols-[0.92fr_1fr];
   }
 
   .phone-panel,
@@ -602,12 +601,6 @@
       @apply justify-start overflow-x-auto pb-0.5;
     }
 
-    .home-page {
-      background:
-        radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.18), transparent 36%),
-        linear-gradient(180deg, #061422 0%, #0c1828 70%, #f4f7fb 70%, #f4f7fb 100%);
-    }
-
     .hero-copy h1 {
       @apply text-[44px];
     }
@@ -629,48 +622,160 @@
 }
 
 @layer components {
+  .home-content {
+    @apply bg-slate-100 pb-20 text-slate-900;
+  }
+
   .home-band {
-    @apply px-5 py-20 text-slate-900 md:px-[5vw];
+    @apply mx-auto w-[min(1180px,calc(100%_-_32px))] px-0 py-16 md:py-20;
   }
 
   .home-section-heading {
-    @apply mx-auto max-w-3xl text-center;
+    @apply mx-auto max-w-[760px] text-center;
   }
 
   .home-section-heading h2,
   .split-band h2,
   .home-cta h2 {
-    @apply mt-3 text-4xl leading-tight text-slate-950;
+    @apply mt-3 text-3xl leading-tight text-slate-950 md:text-4xl;
   }
 
   .home-section-heading p:last-child,
   .split-band p,
   .home-cta p {
-    @apply mt-4 leading-8 text-slate-500;
+    @apply mt-4 text-base leading-8 text-slate-600;
+  }
+
+  .flow-band {
+    @apply pt-14 md:pt-16;
   }
 
   .workflow-grid {
-    @apply mx-auto mt-10 grid max-w-6xl gap-4 md:grid-cols-3;
+    @apply mt-10 grid gap-4 md:grid-cols-3;
   }
 
   .workflow-card {
-    @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-panel;
+    @apply relative min-h-[196px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-panel;
   }
 
   .workflow-card span {
-    @apply text-sm font-black text-minor-700;
+    @apply inline-flex size-11 items-center justify-center rounded-xl bg-teal-50 text-sm font-black text-teal-700;
   }
 
   .workflow-card h3 {
-    @apply mt-5 text-xl text-slate-950;
+    @apply mt-8 text-xl text-slate-950;
   }
 
   .workflow-card p {
-    @apply mt-3 leading-7 text-slate-500;
+    @apply mt-3 leading-7 text-slate-600;
+  }
+
+  .product-showcase {
+    @apply mt-8 grid gap-6 overflow-hidden rounded-[28px] border border-slate-200 bg-white p-5 shadow-panel md:p-6 lg:grid-cols-[0.72fr_1.28fr] lg:p-8;
+  }
+
+  .showcase-copy {
+    @apply flex flex-col justify-between rounded-3xl bg-slate-950 p-6 text-white md:p-7;
+  }
+
+  .showcase-copy h3 {
+    @apply mt-3 text-3xl leading-tight md:text-4xl;
+  }
+
+  .showcase-copy p:not(.eyebrow) {
+    @apply mt-4 leading-8 text-slate-300;
+  }
+
+  .showcase-tags {
+    @apply mt-8 flex flex-wrap gap-2;
+  }
+
+  .showcase-tags span {
+    @apply rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-black text-slate-100;
+  }
+
+  .showcase-board {
+    @apply grid gap-4 lg:grid-cols-[0.72fr_1fr];
+  }
+
+  .wechat-card,
+  .ai-summary-card,
+  .library-preview-card {
+    @apply rounded-3xl border border-slate-200 bg-slate-50 p-5;
+  }
+
+  .wechat-card {
+    @apply self-start border-teal-100 bg-teal-50;
+  }
+
+  .wechat-card span,
+  .ai-summary-card span,
+  .library-preview-head span {
+    @apply text-xs font-black text-teal-700;
+  }
+
+  .wechat-card p {
+    @apply mt-5 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm;
+  }
+
+  .wechat-card strong {
+    @apply mt-3 block break-all rounded-2xl bg-slate-950 px-4 py-3 text-sm leading-6 text-minor-500;
+  }
+
+  .ai-summary-card {
+    @apply self-end bg-white;
+  }
+
+  .ai-summary-card h4 {
+    @apply mt-4 text-xl leading-tight text-slate-950;
+  }
+
+  .ai-summary-card ul {
+    @apply mt-4 grid gap-2 pl-0 text-sm leading-6 text-slate-600;
+  }
+
+  .ai-summary-card li {
+    @apply list-none rounded-xl bg-slate-50 px-3 py-2;
+  }
+
+  .library-preview-card {
+    @apply bg-white lg:col-span-2;
+  }
+
+  .library-preview-head {
+    @apply mb-4 flex items-center justify-between gap-4;
+  }
+
+  .library-preview-head strong {
+    @apply rounded-full bg-amber-100 px-3 py-1.5 text-xs font-black text-amber-800;
+  }
+
+  .library-preview-card article {
+    @apply grid gap-3 border-t border-slate-100 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center;
+  }
+
+  .library-preview-card article:last-child {
+    @apply pb-0;
+  }
+
+  .library-preview-card h4 {
+    @apply text-base text-slate-950;
+  }
+
+  .library-preview-card p {
+    @apply mt-1 text-sm leading-6 text-slate-500;
+  }
+
+  .library-preview-card article > span {
+    @apply w-fit rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-600;
   }
 
   .split-band {
-    @apply mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr];
+    @apply grid items-start gap-8 rounded-[28px] border border-slate-200 bg-white p-6 shadow-panel md:p-8 lg:grid-cols-[0.86fr_1.14fr];
+  }
+
+  .split-copy {
+    @apply lg:sticky lg:top-28;
   }
 
   .feature-grid {
@@ -678,11 +783,11 @@
   }
 
   .feature-grid article {
-    @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-panel;
+    @apply min-h-[188px] rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-teal-200 hover:bg-white md:p-6;
   }
 
   .feature-icon {
-    @apply grid size-9 place-items-center rounded-lg bg-slate-950 text-xs text-minor-500;
+    @apply grid size-9 place-items-center rounded-lg bg-slate-950 text-xs font-black text-minor-500;
   }
 
   .feature-grid h3 {
@@ -690,27 +795,27 @@
   }
 
   .feature-grid p {
-    @apply mt-2 leading-7 text-slate-500;
+    @apply mt-2 leading-7 text-slate-600;
   }
 
   .metric-band {
-    @apply mx-auto grid max-w-6xl gap-4 md:grid-cols-3;
+    @apply grid gap-4 py-8 md:grid-cols-3;
   }
 
   .metric-band article {
-    @apply rounded-2xl bg-slate-950 p-6 text-white shadow-hero;
+    @apply rounded-2xl border border-slate-200 bg-white p-6 text-slate-950 shadow-panel;
   }
 
   .metric-band strong {
-    @apply block text-2xl;
+    @apply block text-[22px] leading-tight;
   }
 
   .metric-band span {
-    @apply mt-2 block text-sm text-slate-300;
+    @apply mt-3 block text-sm font-bold text-slate-500;
   }
 
   .home-cta {
-    @apply mx-auto my-16 w-[min(1120px,calc(100%_-_36px))] rounded-[28px] bg-slate-950 p-10 text-white shadow-hero md:p-14;
+    @apply mx-auto w-[min(1180px,calc(100%_-_32px))] rounded-[28px] bg-slate-950 p-8 text-white shadow-hero md:p-12;
   }
 
   .home-cta h2 {
