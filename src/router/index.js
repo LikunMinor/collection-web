@@ -8,7 +8,7 @@ import LoginView from '../views/LoginView.vue';
 import NotFoundView from '../views/NotFoundView.vue';
 import PublicCollectionView from '../views/PublicCollectionView.vue';
 import WorkspaceView from '../views/WorkspaceView.vue';
-import { loadCurrentSession, sessionStore } from '../stores/sessionStore.js';
+import { loadCurrentSession, refreshCurrentSession, sessionStore } from '../stores/sessionStore.js';
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -33,7 +33,9 @@ export const router = createRouter({
 
 router.beforeEach(async (to) => {
   if (!sessionStore.ready) {
-    await loadCurrentSession({ force: Boolean(to.meta.requiresAuth) });
+    await loadCurrentSession();
+  } else if (to.meta.requiresAuth && !sessionStore.user) {
+    await refreshCurrentSession();
   }
 
   if (to.meta.requiresAuth && !sessionStore.user) {

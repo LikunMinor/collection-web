@@ -8,10 +8,6 @@ const props = defineProps({
     type: Array,
     required: true
   },
-  tagOptions: {
-    type: Array,
-    default: () => []
-  },
   modelValue: {
     type: Object,
     required: true
@@ -48,18 +44,7 @@ const selectedCategory = computed(() =>
   props.categories.find((category) => props.modelValue.categoryIds?.[0] === category.id) ?? null
 );
 
-const selectedTags = computed(() => props.modelValue.selectedTags ?? []);
-
 const categoryButtonText = computed(() => selectedCategory.value?.name ?? '分类筛选');
-const tagButtonText = computed(() => {
-  if (!selectedTags.value.length) {
-    return '标签筛选';
-  }
-  if (selectedTags.value.length === 1) {
-    return selectedTags.value[0];
-  }
-  return `已选 ${selectedTags.value.length} 个标签`;
-});
 const timeButtonText = computed(() => {
   if (props.modelValue.timeRange === 'all') {
     return '时间筛选';
@@ -77,17 +62,6 @@ const selectedChips = computed(() => {
       key: `category-${selectedCategory.value.id}`,
       label: selectedCategory.value.name,
       remove: () => patchFilter({ categoryIds: [], page: 1 })
-    });
-  }
-  for (const tag of selectedTags.value) {
-    chips.push({
-      key: `tag-${tag}`,
-      label: tag,
-      remove: () =>
-        patchFilter({
-          selectedTags: selectedTags.value.filter((item) => item !== tag),
-          page: 1
-        })
     });
   }
   if (props.modelValue.timeRange !== 'all') {
@@ -122,17 +96,6 @@ function selectCategory(categoryId) {
   closeDropdowns();
 }
 
-function clearTags() {
-  patchFilter({ selectedTags: [], page: 1 });
-  closeDropdowns();
-}
-
-function toggleTag(tag) {
-  const current = selectedTags.value;
-  const next = current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag];
-  patchFilter({ selectedTags: next, page: 1 });
-}
-
 function selectTimeRange(value) {
   if (value === props.modelValue.timeRange) {
     closeDropdowns();
@@ -154,7 +117,6 @@ function selectPageSize(value) {
 function clearFilters() {
   patchFilter({
     categoryIds: [],
-    selectedTags: [],
     timeRange: 'all',
     keyword: '',
     page: 1
@@ -213,34 +175,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOnOutside
           @click="selectCategory(category.id)"
         >
           {{ category.name }}
-        </button>
-      </FilterDropdown>
-    </div>
-
-    <div class="filter-field">
-      <FilterDropdown
-        :button-text="tagButtonText"
-        :open="openKey === 'tag'"
-        @toggle="toggleDropdown('tag')"
-      >
-        <span v-if="!tagOptions.length" class="filter-empty-option">暂无文章标签</span>
-        <button
-          class="filter-option-row"
-          :class="{ selected: !selectedTags.length }"
-          type="button"
-          @click="clearTags"
-        >
-          全部标签
-        </button>
-        <button
-          v-for="tag in tagOptions"
-          :key="tag"
-          class="filter-option-row"
-          :class="{ selected: selectedTags.includes(tag) }"
-          type="button"
-          @click="toggleTag(tag)"
-        >
-          {{ tag }}
         </button>
       </FilterDropdown>
     </div>

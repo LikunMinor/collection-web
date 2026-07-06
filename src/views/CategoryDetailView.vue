@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { deleteBookmark, listBookmarks, listBookmarkTags, updateBookmark } from '../api/bookmarks.js';
+import { deleteBookmark, listBookmarks, updateBookmark } from '../api/bookmarks.js';
 import { deleteCategory, listCategories, updateCategory } from '../api/categories.js';
 import FormSelect from '../components/common/FormSelect.vue';
 import ModalDialog from '../components/common/ModalDialog.vue';
@@ -26,12 +26,10 @@ const state = reactive({
   bookmarks: [],
   bookmarkTotal: 0,
   bookmarkTotalPages: 0,
-  tagOptionsList: [],
   status: '',
   loading: false,
   filters: {
     categoryIds: [],
-    selectedTags: [],
     timeRange: 'all',
     keyword: '',
     pageSize: 10,
@@ -76,7 +74,6 @@ function syncBookmarkDescriptionLimit() {
   state.bookmarkForm.description = limitBookmarkSummary(state.bookmarkForm.description);
 }
 
-const tagOptions = computed(() => state.tagOptionsList);
 const filteredBookmarks = computed(() => state.bookmarks);
 const publicCount = computed(
   () => state.bookmarks.filter((bookmark) => bookmark.visibility === 'public').length
@@ -92,7 +89,6 @@ function buildBookmarkListQuery() {
     pageSize: state.filters.pageSize,
     categoryIds: [route.params.categoryId],
     keyword: state.filters.keyword.trim(),
-    tags: state.filters.selectedTags,
     timeRange: state.filters.timeRange
   };
 }
@@ -110,9 +106,8 @@ async function loadPage() {
   state.loading = true;
   suppressBookmarkReload = true;
   try {
-    const [categoryBody, tagsBody] = await Promise.all([listCategories(), listBookmarkTags()]);
+    const categoryBody = await listCategories();
     state.categories = categoryBody.items;
-    state.tagOptionsList = tagsBody.items;
     state.filters.categoryIds = [route.params.categoryId];
     state.filters.page = 1;
     await loadBookmarks();
@@ -227,7 +222,6 @@ watch(
   () => [
     state.filters.page,
     state.filters.pageSize,
-    state.filters.selectedTags.join(','),
     state.filters.timeRange,
     state.filters.keyword
   ],
@@ -280,7 +274,6 @@ watch(
       <BookmarkFilters
         v-model="state.filters"
         :categories="[category]"
-        :tag-options="tagOptions"
       />
 
       <section class="article-board">

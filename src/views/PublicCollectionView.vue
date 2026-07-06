@@ -18,7 +18,6 @@ const state = reactive({
   defaultCategoryApplied: false,
   filters: {
     categoryIds: [],
-    selectedTags: [],
     timeRange: 'all',
     keyword: '',
     pageSize: 10,
@@ -28,16 +27,6 @@ const state = reactive({
 
 const publicItems = computed(() => state.collection?.items ?? []);
 const categories = computed(() => state.collection?.categories ?? []);
-
-const tagOptions = computed(() => {
-  const tags = new Set();
-  for (const bookmark of publicItems.value) {
-    for (const tag of bookmark.tags ?? []) {
-      tags.add(tag);
-    }
-  }
-  return Array.from(tags).sort((left, right) => left.localeCompare(right, 'zh-CN'));
-});
 
 const filteredItems = computed(() => {
   const keyword = state.filters.keyword.trim().toLowerCase();
@@ -49,7 +38,6 @@ const filteredItems = computed(() => {
     return (
       categoryMatched &&
       isWithinTimeRange(item) &&
-      matchesSelectedTags(item) &&
       (!keyword || text.includes(keyword))
     );
   });
@@ -103,7 +91,6 @@ async function loadCollection() {
   state.defaultCategoryApplied = false;
   state.viewMode = 'time';
   state.filters.categoryIds = [];
-  state.filters.selectedTags = [];
   state.filters.timeRange = 'all';
   state.filters.keyword = '';
   state.filters.page = 1;
@@ -132,14 +119,6 @@ function setViewMode(mode) {
   if (mode === 'category') {
     state.filters.categoryIds = [];
   }
-}
-
-function matchesSelectedTags(bookmark) {
-  if (!state.filters.selectedTags.length) {
-    return true;
-  }
-  const tags = new Set(bookmark.tags ?? []);
-  return state.filters.selectedTags.every((tag) => tags.has(tag));
 }
 
 function isWithinTimeRange(bookmark) {
@@ -229,7 +208,6 @@ watch(
         <BookmarkFilters
           v-model="state.filters"
           :categories="categories"
-          :tag-options="tagOptions"
           :mode="state.viewMode"
         />
 

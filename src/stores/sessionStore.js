@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
 
 import { getCurrentUser, logout as logoutRequest } from '../api/auth.js';
-import { clearSessionHint, hasSessionHint, setSessionHint } from '../utils/session-hint.js';
+import { clearSessionHint } from '../utils/session-hint.js';
 
 export const sessionStore = reactive({
   user: null,
@@ -25,20 +25,23 @@ export async function clearSession() {
   clearSessionHint();
 }
 
-export async function loadCurrentSession({ force = false } = {}) {
-  if (!force && !hasSessionHint()) {
-    sessionStore.user = null;
-    sessionStore.ready = true;
-    return;
-  }
-
+async function fetchCurrentUser() {
   try {
     const { user } = await getCurrentUser();
     sessionStore.user = user;
+    return user;
   } catch {
     sessionStore.user = null;
     clearSessionHint();
-  } finally {
-    sessionStore.ready = true;
+    return null;
   }
+}
+
+export async function loadCurrentSession() {
+  await fetchCurrentUser();
+  sessionStore.ready = true;
+}
+
+export async function refreshCurrentSession() {
+  return fetchCurrentUser();
 }

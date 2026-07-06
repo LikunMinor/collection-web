@@ -15,9 +15,17 @@ const props = defineProps({
   eyebrow: {
     type: String,
     default: '个人收藏中心'
+  },
+  wecomKfReady: {
+    type: Boolean,
+    default: false
+  },
+  wecomKfBound: {
+    type: Boolean,
+    default: false
   }
 });
-const emit = defineEmits(['edit', 'copied', 'createPublicPage']);
+const emit = defineEmits(['edit', 'copied', 'createPublicPage', 'wecom-bind', 'wecom-unbind']);
 
 const menuOpen = ref(false);
 const hasPublicPage = computed(() => Boolean(props.user.username));
@@ -57,6 +65,24 @@ async function copyUrl() {
       <button class="menu-item" type="button" @click="emit('edit'); menuOpen = false">
         <span>EDIT</span>
         修改个人信息
+      </button>
+      <button
+        v-if="wecomKfReady && !wecomKfBound"
+        class="menu-item"
+        type="button"
+        @click="emit('wecom-bind'); menuOpen = false"
+      >
+        <span>BIND</span>
+        生成微信绑定码
+      </button>
+      <button
+        v-if="wecomKfReady && wecomKfBound"
+        class="menu-item"
+        type="button"
+        @click="emit('wecom-unbind'); menuOpen = false"
+      >
+        <span>UNBIND</span>
+        解除微信绑定
       </button>
     </DropdownMenu>
   </section>

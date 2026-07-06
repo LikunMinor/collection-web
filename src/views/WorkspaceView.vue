@@ -3,12 +3,12 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { updateProfile } from '../api/auth.js';
+import { deleteWecomKfBinding, getWecomKfBindingStatus } from '../api/channel-bindings.js';
 import { getMyLlmSettings, updateMyLlmSettings } from '../api/llm.js';
 import {
   createBookmark,
   deleteBookmark,
   listBookmarks,
-  listBookmarkTags,
   previewBookmark,
   updateBookmark
 } from '../api/bookmarks.js';
@@ -16,6 +16,7 @@ import { createCategory, listCategories } from '../api/categories.js';
 import FormSelect from '../components/common/FormSelect.vue';
 import ModalDialog from '../components/common/ModalDialog.vue';
 import SummarizeLoadingOverlay from '../components/common/SummarizeLoadingOverlay.vue';
+import WecomKfBindingModal from '../components/workspace/WecomKfBindingModal.vue';
 import BookmarkFilters from '../components/workspace/BookmarkFilters.vue';
 import BookmarkListItem from '../components/workspace/BookmarkListItem.vue';
 import CreatePublicPageModal from '../components/workspace/CreatePublicPageModal.vue';
@@ -36,7 +37,6 @@ const state = reactive({
   bookmarks: [],
   bookmarkTotal: 0,
   bookmarkTotalPages: 0,
-  tagOptionsList: [],
   status: '',
   loading: false,
   addUrl: '',
@@ -45,13 +45,17 @@ const state = reactive({
   viewMode: 'time',
   filters: {
     categoryIds: [],
-    selectedTags: [],
     timeRange: 'all',
     keyword: '',
     pageSize: 10,
     page: 1
   },
   profileModalOpen: false,
+  wecomKfModalOpen: false,
+  wecomKfUnbindModalOpen: false,
+  wecomKfBound: false,
+  wecomKfReady: false,
+  unbindingWecomKf: false,
   editModalOpen: false,
   confirmModalOpen: false,
   confirmModalManual: false,
@@ -119,8 +123,6 @@ function syncBookmarkDescriptionLimit() {
   state.bookmarkForm.description = limitBookmarkSummary(state.bookmarkForm.description);
 }
 
-const tagOptions = computed(() => state.tagOptionsList);
-
 const filteredBookmarks = computed(() => state.bookmarks);
 
 const totalPages = computed(() => Math.max(1, state.bookmarkTotalPages || 1));
@@ -167,7 +169,6 @@ function buildBookmarkListQuery() {
     pageSize: state.filters.pageSize,
     categoryIds: state.filters.categoryIds,
     keyword: state.filters.keyword.trim(),
-    tags: state.filters.selectedTags,
     timeRange: state.filters.timeRange
   };
 }
@@ -187,9 +188,8 @@ async function loadWorkspace() {
   state.loading = true;
   suppressBookmarkReload = true;
   try {
-    const [categoryBody, tagsBody] = await Promise.all([listCategories(), listBookmarkTags()]);
+    const categoryBody = await listCategories();
     state.categories = categoryBody.items;
-    state.tagOptionsList = tagsBody.items;
     if (!state.bookmarkForm.categoryId) {
       state.bookmarkForm.categoryId = state.categories[0]?.id ?? '';
     }
@@ -385,6 +385,44 @@ function openProfileModal() {
   loadMyLlmSettings();
 }
 
+async function loadWecomKfStatus() {
+  try {
+    const status = await getWecomKfBindingStatus();
+    state.wecomKfReady = true;
+    state.wecomKfBound = Boolean(status.bound);
+  } catch (error) {
+    state.wecomKfBound = false;
+    state.wecomKfReady = !(error.status === 503 || error.errorCode === 'not_configured');
+  }
+}
+
+function openWecomKfBindModal() {
+  state.wecomKfModalOpen = true;
+}
+
+function closeWecomKfBindModal() {
+  state.wecomKfModalOpen = false;
+  loadWecomKfStatus();
+}
+
+function openWecomKfUnbindModal() {
+  state.wecomKfUnbindModalOpen = true;
+}
+
+async function confirmWecomKfUnbind() {
+  state.unbindingWecomKf = true;
+  try {
+    await deleteWecomKfBinding();
+    state.wecomKfUnbindModalOpen = false;
+    state.wecomKfBound = false;
+    state.status = '已解除微信客服绑定';
+  } catch (error) {
+    state.status = error.message || '解除绑定失败';
+  } finally {
+    state.unbindingWecomKf = false;
+  }
+}
+
 async function loadMyLlmSettings() {
   state.llmLoadError = '';
   try {
@@ -537,7 +575,10 @@ function pageTypeLabel(pageType) {
   return PAGE_TYPE_LABELS[pageType] ?? PAGE_TYPE_LABELS.unknown;
 }
 
-onMounted(loadWorkspace);
+onMounted(() => {
+  loadWorkspace();
+  loadWecomKfStatus();
+});
 watch(() => sessionStore.user, loadWorkspace);
 watch(
   () => state.summarizing,
@@ -550,7 +591,6 @@ watch(
     state.filters.page,
     state.filters.pageSize,
     state.filters.categoryIds.join(','),
-    state.filters.selectedTags.join(','),
     state.filters.timeRange,
     state.filters.keyword
   ],
@@ -629,9 +669,13 @@ watch(
   <main v-else class="workspace-page pro-workspace">
     <ProfileSummaryCard
       :user="sessionStore.user"
+      :wecom-kf-ready="state.wecomKfReady"
+      :wecom-kf-bound="state.wecomKfBound"
       @edit="openProfileModal"
       @copied="state.status = $event"
       @create-public-page="openCreatePublicPageModal"
+      @wecom-bind="openWecomKfBindModal"
+      @wecom-unbind="openWecomKfUnbindModal"
     />
 
     <section class="quick-create-card refined-create-card">
@@ -698,7 +742,6 @@ watch(
       <BookmarkFilters
         v-model="state.filters"
         :categories="state.categories"
-        :tag-options="tagOptions"
         :mode="state.viewMode"
         show-manage-categories
         @manage-categories="state.categoryCreateModalOpen = true"
@@ -894,6 +937,16 @@ watch(
 
     <ModalDialog title="编辑收藏" size="wide" :open="state.editModalOpen" @close="state.editModalOpen = false">
       <form class="modal-form bookmark-edit-form" @submit.prevent="saveBookmark">
+        <div class="form-row-pair">
+          <div class="form-field">
+            <label>所属分类</label>
+            <FormSelect v-model="state.bookmarkForm.categoryId" :options="categoryOptions" placeholder="选择分类" />
+          </div>
+          <div class="form-field">
+            <label>可见范围</label>
+            <FormSelect v-model="state.bookmarkForm.visibility" :options="VISIBILITY_OPTIONS" />
+          </div>
+        </div>
         <div class="form-field">
           <label>文章标题</label>
           <input v-model="state.bookmarkForm.title" placeholder="请输入文章标题" />
@@ -931,16 +984,6 @@ watch(
             </div>
           </div>
         </div>
-        <div class="form-row-pair">
-          <div class="form-field">
-            <label>所属分类</label>
-            <FormSelect v-model="state.bookmarkForm.categoryId" :options="categoryOptions" placeholder="选择分类" />
-          </div>
-          <div class="form-field">
-            <label>可见范围</label>
-            <FormSelect v-model="state.bookmarkForm.visibility" :options="VISIBILITY_OPTIONS" />
-          </div>
-        </div>
         <button class="primary-button full-width" type="submit">保存修改</button>
       </form>
     </ModalDialog>
@@ -950,6 +993,26 @@ watch(
       @close="state.createPublicPageModalOpen = false; state.resumeBookmarkSaveAfterPublicPage = false"
       @success="handlePublicPageCreated"
     />
+
+    <WecomKfBindingModal
+      :open="state.wecomKfModalOpen"
+      @close="closeWecomKfBindModal"
+      @notice="state.status = $event"
+    />
+
+    <ModalDialog title="解除微信绑定" :open="state.wecomKfUnbindModalOpen" @close="state.wecomKfUnbindModalOpen = false">
+      <div class="modal-form">
+        <p class="modal-lead">解除后，微信客服发送的链接将不再自动收藏到当前账号。</p>
+        <div class="modal-actions-row">
+          <button class="secondary-button full-width" type="button" @click="state.wecomKfUnbindModalOpen = false">
+            取消
+          </button>
+          <button class="danger-button full-width" type="button" :disabled="state.unbindingWecomKf" @click="confirmWecomKfUnbind">
+            {{ state.unbindingWecomKf ? '解除中...' : '确认解除' }}
+          </button>
+        </div>
+      </div>
+    </ModalDialog>
 
     <ModalDialog title="删除收藏" :open="state.deleteModalOpen" @close="state.deleteModalOpen = false">
       <div class="modal-form">
