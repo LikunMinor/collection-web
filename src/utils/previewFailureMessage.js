@@ -5,7 +5,7 @@ const PREVIEW_FAILURE_MESSAGES = {
   http_404: '链接不存在或已被删除（404）。',
   http_403: '目标网站拒绝了访问（403）。',
   network_error: '网络请求失败，请检查链接是否可访问。',
-  llm_not_configured: 'DeepSeek 未配置 API Key，请在 backend/.env 填写 LLM_API_KEY 后重启后端。',
+  llm_not_configured: 'AI 模型未配置 API Key，请在 backend/.env 填写 LLM_API_KEY 或 KIMI_API_KEY 后重启后端。',
   llm_summary_failed: 'AI 总结服务暂时失败，你可以稍后重试，或先手动保存这个链接。',
   request_failed: '总结失败，请稍后重试。'
 };

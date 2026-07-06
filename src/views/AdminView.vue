@@ -10,6 +10,7 @@ import {
   listInviteCodes,
   transferOwner
 } from '../api/auth.js';
+import { getAdminLlmSettings } from '../api/admin.js';
 import { setSessionUser } from '../stores/sessionStore.js';
 
 const router = useRouter();
@@ -32,6 +33,12 @@ const transferForm = reactive({
   email: ''
 });
 
+const llmUsageLogs = ref([]);
+const llmSettingsHistory = ref([]);
+const llmMeta = ref({
+  kimiFallbackAvailable: false
+});
+
 const activeInviteCount = computed(
   () => inviteCodes.value.filter((invite) => invite.status === 'active').length
 );
@@ -40,14 +47,20 @@ async function loadAdmin() {
   loading.value = true;
   status.value = '';
   try {
-    const [inviteBody, userBody, usageBody] = await Promise.all([
+    const [inviteBody, userBody, usageBody, llmBody] = await Promise.all([
       listInviteCodes(),
       listAdminUsers(),
-      getMyUsage()
+      getMyUsage(),
+      getAdminLlmSettings()
     ]);
     inviteCodes.value = inviteBody.items;
     users.value = userBody.items;
     usage.value = usageBody.usage;
+    llmUsageLogs.value = llmBody.usageLogs ?? [];
+    llmSettingsHistory.value = llmBody.settingsHistory ?? [];
+    llmMeta.value = {
+      kimiFallbackAvailable: Boolean(llmBody.kimiFallbackAvailable)
+    };
   } catch (error) {
     status.value = error.message;
   } finally {
@@ -157,6 +170,24 @@ function statusClass(statusValue) {
   return `status-badge ${statusValue}`;
 }
 
+function providerLabel(provider) {
+  if (provider === 'kimi') {
+    return 'Kimi';
+  }
+  if (provider === 'deepseek') {
+    return 'DeepSeek';
+  }
+  return provider;
+}
+
+function llmActionLabel(action) {
+  return action === 'preview' ? '预览' : action === 'ingest' ? '收藏' : action;
+}
+
+function llmStatusLabel(logStatus) {
+  return logStatus === 'success' ? '成功' : '失败';
+}
+
 onMounted(loadAdmin);
 </script>
 
@@ -180,6 +211,64 @@ onMounted(loadAdmin);
     <p v-if="status" class="admin-status">{{ status }}</p>
 
     <div v-if="!loading" class="admin-content">
+      <section class="admin-panel llm-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">AI Model</p>
+            <h2>摘要模型日志</h2>
+          </div>
+          <p>每位成员可在「修改个人信息」里选择自己的摘要模型。这里查看全站调用记录与变更历史。</p>
+        </div>
+
+        <div v-if="llmSettingsHistory.length" class="llm-history">
+          <h3>用户模型变更记录</h3>
+          <div class="admin-table llm-history-table">
+            <div class="table-row table-row-head">
+              <span>时间</span>
+              <span>用户</span>
+              <span>模型</span>
+              <span>兜底</span>
+            </div>
+            <div v-for="entry in llmSettingsHistory" :key="entry.id" class="table-row">
+              <span>{{ formatDate(entry.createdAt) }}</span>
+              <span class="muted">{{ entry.targetUserEmail || entry.changedByEmail || '未知' }}</span>
+              <span>{{ providerLabel(entry.provider) }}</span>
+              <span>{{ entry.kimiFallbackEnabled ? '开启' : '关闭' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="llm-usage">
+          <h3>调用记录</h3>
+          <div v-if="!llmUsageLogs.length" class="empty-inline">
+            <p>暂无调用记录。</p>
+          </div>
+          <div v-else class="admin-table llm-usage-table">
+            <div class="table-row table-row-head">
+              <span>时间</span>
+              <span>用户</span>
+              <span>动作</span>
+              <span>配置</span>
+              <span>实际模型</span>
+              <span>状态</span>
+              <span>耗时</span>
+            </div>
+            <div v-for="log in llmUsageLogs" :key="log.id" class="table-row">
+              <span>{{ formatDate(log.createdAt) }}</span>
+              <span class="muted">{{ log.userEmail || '—' }}</span>
+              <span>{{ llmActionLabel(log.action) }}</span>
+              <span>{{ providerLabel(log.configuredProvider) }}</span>
+              <span>
+                {{ log.model }}
+                <small v-if="log.usedFallback" class="fallback-tag">兜底</small>
+              </span>
+              <span :class="statusClass(log.status)">{{ llmStatusLabel(log.status) }}</span>
+              <span>{{ log.durationMs != null ? `${log.durationMs}ms` : '—' }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div class="admin-columns">
         <section class="admin-panel invite-panel">
           <div class="panel-head">
@@ -614,6 +703,109 @@ onMounted(loadAdmin);
   gap: 0.875rem;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
+}
+
+.llm-panel {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.llm-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.llm-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.llm-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(226 232 240);
+  border-radius: 0.875rem;
+  cursor: pointer;
+}
+
+.llm-option.selected {
+  border-color: rgb(37 99 235);
+  background: rgb(239 246 255);
+}
+
+.llm-option.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.llm-option strong {
+  display: block;
+}
+
+.llm-option span,
+.llm-option small {
+  display: block;
+  color: rgb(100 116 139);
+}
+
+.llm-fallback-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(51 65 85);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.llm-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.llm-history,
+.llm-usage {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.llm-history h3,
+.llm-usage h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.llm-history-table,
+.llm-usage-table {
+  overflow-x: auto;
+}
+
+.llm-usage-table .table-row {
+  grid-template-columns: 1.2fr 1.4fr 0.7fr 0.8fr 1.2fr 0.7fr 0.7fr;
+  min-width: 760px;
+}
+
+.llm-history-table .table-row {
+  grid-template-columns: 1.2fr 1.3fr 0.8fr 0.7fr;
+}
+
+.status-badge.success {
+  background: rgb(220 252 231);
+  color: rgb(21 128 61);
+}
+
+.status-badge.failed {
+  background: rgb(254 226 226);
+  color: rgb(185 28 28);
+}
+
+.fallback-tag {
+  margin-left: 0.35rem;
+  color: rgb(180 83 9);
 }
 
 @media (min-width: 860px) {

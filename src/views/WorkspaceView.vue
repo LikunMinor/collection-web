@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { updateProfile } from '../api/auth.js';
+import { getMyLlmSettings, updateMyLlmSettings } from '../api/llm.js';
 import {
   createBookmark,
   deleteBookmark,
@@ -73,6 +74,16 @@ const state = reactive({
     displayName: '',
     bio: ''
   },
+  llmForm: {
+    provider: 'deepseek',
+    kimiFallbackEnabled: true
+  },
+  llmOptions: [],
+  llmMeta: {
+    kimiFallbackAvailable: false
+  },
+  llmLoadError: '',
+  savingProfile: false,
   bookmarkForm: {
     title: '',
     description: '',
@@ -86,6 +97,15 @@ const state = reactive({
 
 const summaryCharCount = computed(() => [...state.bookmarkForm.description].length);
 const categoryOptions = computed(() => buildCategoryOptions(state.categories));
+
+const llmSelectOptions = computed(() =>
+  state.llmOptions
+    .filter((option) => option.configured)
+    .map((option) => ({
+      value: option.id,
+      label: `${option.label}（${option.model}）`
+    }))
+);
 
 function buildBookmarkPayload() {
   const { tagInput, ...payload } = state.bookmarkForm;
@@ -257,7 +277,7 @@ async function submitNewBookmark() {
       openConfirmModalFromPreview(result.preview, result.model);
       state.status =
         result.model === 'stub-summarizer'
-          ? '当前为本地 stub 模式（未调用 AI），请在 backend/.env 配置 LLM_PROVIDER=deepseek 和 LLM_API_KEY'
+          ? '当前为本地 stub 模式（未调用 AI），请在 backend/.env 配置 LLM_PROVIDER=deepseek/kimi 和对应 API Key'
           : `总结完成（${result.model}），请确认后保存`;
       return;
     }
@@ -362,16 +382,55 @@ function openProfileModal() {
   state.profileForm.displayName = sessionStore.user.displayName ?? '';
   state.profileForm.bio = sessionStore.user.bio ?? '';
   state.profileModalOpen = true;
+  loadMyLlmSettings();
+}
+
+async function loadMyLlmSettings() {
+  state.llmLoadError = '';
+  try {
+    const body = await getMyLlmSettings();
+    state.llmOptions = body.options ?? [];
+    state.llmMeta.kimiFallbackAvailable = Boolean(body.kimiFallbackAvailable);
+    const configured = state.llmOptions.filter((option) => option.configured);
+    const savedProvider = body.settings?.provider ?? 'deepseek';
+    const matched = configured.find((option) => option.id === savedProvider);
+    state.llmForm.provider = matched?.id ?? configured[0]?.id ?? savedProvider;
+    state.llmForm.kimiFallbackEnabled = Boolean(body.settings?.kimiFallbackEnabled);
+  } catch (error) {
+    state.llmOptions = [];
+    if (error.status === 404 || error.errorCode === 'not_found') {
+      state.llmLoadError = '后端尚未部署模型选择功能';
+    } else if (error.status === 401) {
+      state.llmLoadError = '登录已过期，请重新登录后再试。';
+    } else {
+      state.llmLoadError = error.message || '读取模型列表失败';
+    }
+  }
 }
 
 async function saveProfile() {
+  state.savingProfile = true;
   try {
-    const { user } = await updateProfile({ ...state.profileForm });
-    sessionStore.user = user;
+    const [profileResult] = await Promise.all([
+      updateProfile({ ...state.profileForm }),
+      updateMyLlmSettings({
+        provider: state.llmForm.provider,
+        kimiFallbackEnabled:
+          state.llmForm.provider === 'deepseek' && state.llmMeta.kimiFallbackAvailable
+      })
+    ]);
+    sessionStore.user = profileResult.user;
     state.profileModalOpen = false;
-    state.status = '个人信息已更新';
+    state.status = '个人设置已保存';
   } catch (error) {
-    state.status = error.message;
+    const messages = {
+      deepseek_not_configured: 'DeepSeek 尚未在服务器配置，请联系管理员',
+      kimi_not_configured: 'Kimi 尚未在服务器配置，请联系管理员',
+      kimi_fallback_not_configured: 'Kimi 兜底尚未配置，请联系管理员'
+    };
+    state.status = messages[error.errorCode] ?? error.message;
+  } finally {
+    state.savingProfile = false;
   }
 }
 
@@ -728,9 +787,20 @@ watch(
 
     <ModalDialog title="修改个人信息" :open="state.profileModalOpen" @close="state.profileModalOpen = false">
       <form class="modal-form" @submit.prevent="saveProfile">
+        <div class="form-field llm-settings-field">
+          <label>摘要模型</label>
+          <FormSelect
+            v-if="llmSelectOptions.length"
+            v-model="state.llmForm.provider"
+            :options="llmSelectOptions"
+            placeholder="选择模型"
+          />
+          <p v-else-if="state.llmLoadError" class="llm-empty-hint">{{ state.llmLoadError }}</p>
+          <p v-else class="llm-empty-hint">暂无可选模型，请在服务器 backend/.env 配置 LLM_API_KEY 或 KIMI_API_KEY 后重启后端。</p>
+        </div>
+
         <div class="form-field">
           <label>展示名称</label>
-          <p>显示在你的个人收藏中心和公开收藏页顶部。</p>
           <input v-model="state.profileForm.displayName" placeholder="例如：Minor" />
         </div>
         <div v-if="sessionStore.user?.username" class="form-field">
@@ -750,7 +820,10 @@ watch(
           <p>告诉访问者你主要收藏哪些领域的内容。</p>
           <textarea v-model="state.profileForm.bio" placeholder="例如：AI 产品、独立开发、效率工具"></textarea>
         </div>
-        <button class="primary-button full-width" type="submit">保存</button>
+
+        <button class="primary-button full-width" type="submit" :disabled="state.savingProfile">
+          {{ state.savingProfile ? '保存中' : '保存' }}
+        </button>
       </form>
     </ModalDialog>
 
@@ -761,7 +834,6 @@ watch(
         </p>
         <p v-else class="modal-lead">
           AI 已阅读文章并生成总结，你可以修改标题、总结、标签和分类后再保存。
-          <span v-if="state.confirmModalModel">当前模型：{{ state.confirmModalModel }}</span>
         </p>
         <p v-if="!state.confirmModalManual && state.confirmModalPageType" class="page-type-note">
           页面类型：{{ pageTypeLabel(state.confirmModalPageType) }}
@@ -887,3 +959,20 @@ watch(
     </ModalDialog>
   </main>
 </template>
+
+<style scoped>
+.llm-settings-field :deep(.form-select) {
+  width: 100%;
+}
+
+.llm-settings-field :deep(.filter-chip-button) {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.llm-empty-hint {
+  margin: 0;
+  color: rgb(100 116 139);
+  font-size: 0.875rem;
+}
+</style>
