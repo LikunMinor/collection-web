@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 
 import DropdownMenu from '../common/DropdownMenu.vue';
+import Icon from '../common/Icon.vue';
 
 const props = defineProps({
   user: {
@@ -50,7 +51,7 @@ async function copyUrl() {
       <div v-if="hasPublicPage" class="public-url-row">
         <span>{{ publicUrl }}</span>
         <button class="copy-button" type="button" title="复制公开页面路径" @click="copyUrl">
-          COPY
+          <Icon name="copy" :size="16" />
         </button>
       </div>
       <div v-else-if="editable" class="public-url-create">
@@ -63,7 +64,7 @@ async function copyUrl() {
     </div>
     <DropdownMenu v-if="editable" :open="menuOpen" @toggle="menuOpen = !menuOpen">
       <button class="menu-item" type="button" @click="emit('edit'); menuOpen = false">
-        <span>EDIT</span>
+        <Icon name="edit" />
         修改个人信息
       </button>
       <button
@@ -72,7 +73,7 @@ async function copyUrl() {
         type="button"
         @click="emit('wecom-bind'); menuOpen = false"
       >
-        <span>BIND</span>
+        <Icon name="wechat" />
         生成微信绑定码
       </button>
       <button
@@ -81,7 +82,7 @@ async function copyUrl() {
         type="button"
         @click="emit('wecom-unbind'); menuOpen = false"
       >
-        <span>UNBIND</span>
+        <Icon name="lock" />
         解除微信绑定
       </button>
     </DropdownMenu>

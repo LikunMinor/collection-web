@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 
 import DropdownMenu from '../common/DropdownMenu.vue';
+import Icon from '../common/Icon.vue';
 
 const props = defineProps({
   bookmark: {
@@ -42,22 +43,25 @@ const pageTypeLabel = computed(() => pageTypeLabels[props.bookmark.pageType] ?? 
       </div>
       <p>{{ bookmark.description ?? '暂无总结，可能还在处理或需要补充信息。' }}</p>
       <div class="meta-row">
-        <span>{{ categoryName }}</span>
-        <span>{{ bookmark.visibility === 'public' ? '公开' : '私有' }}</span>
-        <span>{{ pageTypeLabel }}</span>
+        <span class="meta-item"><Icon name="folder" :size="13" />{{ categoryName }}</span>
+        <span class="meta-item">
+          <Icon :name="bookmark.visibility === 'public' ? 'globe' : 'lock'" :size="13" />
+          {{ bookmark.visibility === 'public' ? '公开' : '私有' }}
+        </span>
+        <span class="meta-item"><Icon name="link" :size="13" />{{ pageTypeLabel }}</span>
       </div>
       <div v-if="articleTags.length" class="tag-row">
-        <span v-for="tag in articleTags" :key="tag">{{ tag }}</span>
+        <span v-for="tag in articleTags" :key="tag"><Icon name="tag" :size="11" />{{ tag }}</span>
       </div>
     </div>
 
     <DropdownMenu :open="menuOpen" @toggle="menuOpen = !menuOpen">
       <button class="menu-item" type="button" @click="$emit('edit', bookmark); menuOpen = false">
-        <span>EDIT</span>
+        <Icon name="edit" />
         编辑
       </button>
       <button class="menu-item danger" type="button" @click="$emit('delete', bookmark); menuOpen = false">
-        <span>DEL</span>
+        <Icon name="delete" />
         删除
       </button>
     </DropdownMenu>

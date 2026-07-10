@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router';
 import { getPublicCollection } from '../api/publicCollections.js';
 import PublicBookmarkCard from '../components/public/PublicBookmarkCard.vue';
 import PublicPageStatusCard from '../components/public/PublicPageStatusCard.vue';
+import Icon from '../components/common/Icon.vue';
 import BookmarkFilters from '../components/workspace/BookmarkFilters.vue';
 import PaginationBar from '../components/workspace/PaginationBar.vue';
 import ProfileSummaryCard from '../components/workspace/ProfileSummaryCard.vue';
@@ -192,6 +193,7 @@ watch(
                 :class="{ active: state.viewMode === 'time' }"
                 @click="setViewMode('time')"
               >
+                <Icon name="clock" :size="14" />
                 时间视图
               </button>
               <button
@@ -199,6 +201,7 @@ watch(
                 :class="{ active: state.viewMode === 'category' }"
                 @click="setViewMode('category')"
               >
+                <Icon name="folder" :size="14" />
                 分类视图
               </button>
             </div>

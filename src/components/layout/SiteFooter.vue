@@ -1,5 +1,6 @@
 <script setup>
 import logoUrl from '../../assets/logo.svg';
+import Icon from '../common/Icon.vue';
 </script>
 
 <template>
@@ -12,8 +13,8 @@ import logoUrl from '../../assets/logo.svg';
     <nav class="footer-nav" aria-label="底部导航">
       <RouterLink to="/terms">用户条款</RouterLink>
       <RouterLink to="/privacy">隐私政策</RouterLink>
-      <a class="footer-icon-link" href="https://github.com/" target="_blank" rel="noreferrer">
-        <span class="icon-placeholder">GH</span>
+      <a class="footer-icon-link" href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <Icon name="link" :size="18" />
       </a>
     </nav>
 

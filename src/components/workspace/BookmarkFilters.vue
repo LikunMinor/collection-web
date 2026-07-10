@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 import FilterDropdown from './FilterDropdown.vue';
+import Icon from '../common/Icon.vue';
 
 const props = defineProps({
   categories: {
@@ -200,7 +201,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOnOutside
 
     <div class="filter-field search-filter-field">
       <div class="filter-input-shell">
-        <span>SEARCH</span>
+        <Icon name="search" :size="15" />
         <input
           :value="modelValue.keyword"
           placeholder="搜索标题或总结"
@@ -238,7 +239,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOnOutside
           type="button"
           @click="chip.remove"
         >
-          {{ chip.label }} x
+          {{ chip.label }}
+          <Icon name="close" :size="10" />
         </button>
         <span v-if="!selectedChips.length" class="muted-label">暂无筛选条件</span>
       </div>

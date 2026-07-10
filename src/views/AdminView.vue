@@ -11,6 +11,7 @@ import {
   transferOwner
 } from '../api/auth.js';
 import { getAdminLlmSettings } from '../api/admin.js';
+import Icon from '../components/common/Icon.vue';
 import { setSessionUser } from '../stores/sessionStore.js';
 
 const router = useRouter();
@@ -200,10 +201,14 @@ onMounted(loadAdmin);
         <p>管理成员邀请和站长权限。这里保持轻量，只放站长真正需要的操作。</p>
       </div>
       <div class="admin-actions">
-        <button class="ghost-button" type="button" :disabled="refreshing || loading" @click="refreshAdmin">
+        <button class="ghost-button nav-link-with-icon" type="button" :disabled="refreshing || loading" @click="refreshAdmin">
+          <Icon name="refresh" :size="14" />
           {{ refreshing ? '刷新中' : '刷新' }}
         </button>
-        <RouterLink class="primary-button" to="/app">返回收藏夹</RouterLink>
+        <RouterLink class="secondary-button admin-back-button" to="/app">
+          <Icon name="arrow-left" :size="14" />
+          返回收藏夹
+        </RouterLink>
       </div>
     </div>
 
@@ -352,7 +357,8 @@ onMounted(loadAdmin);
             <span>{{ formatDate(invite.expiresAt) }}</span>
             <span class="muted truncate-text">{{ invite.note || '无备注' }}</span>
             <div class="row-actions">
-              <button class="ghost-button compact" type="button" @click="copyInviteCode(invite.code)">
+              <button class="ghost-button compact nav-link-with-icon" type="button" @click="copyInviteCode(invite.code)">
+                <Icon name="copy" :size="13" />
                 复制
               </button>
               <button
@@ -469,6 +475,22 @@ onMounted(loadAdmin);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.admin-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  text-decoration: none;
+  font-weight: 700;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-back-button:hover {
+  background: rgb(204 251 241);
+  box-shadow: inset 0 0 0 1px rgb(153 246 228);
 }
 
 .admin-loading,

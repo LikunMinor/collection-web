@@ -126,6 +126,34 @@
     @apply size-9 min-h-9 px-0 text-slate-500;
   }
 
+  .app-icon {
+    @apply inline-block leading-none;
+  }
+
+  .app-icon--close {
+    transform: rotate(45deg);
+  }
+
+  .nav-link-with-icon {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .nav-actions .nav-link-with-icon .app-icon {
+    @apply text-[15px] text-slate-400;
+  }
+
+  .nav-actions a:hover .app-icon,
+  .nav-actions .nav-link-with-icon:hover .app-icon {
+    @apply text-teal-600;
+  }
+
+  .primary-button .app-icon,
+  .secondary-button .app-icon,
+  .ghost-button .app-icon,
+  .danger-button .app-icon {
+    @apply text-current opacity-90;
+  }
+
   .full-width {
     @apply w-full;
   }
@@ -582,8 +610,8 @@
     @apply inline-flex size-5 items-center justify-center text-slate-500 hover:text-white;
   }
 
-  .footer-icon-link svg {
-    @apply size-5;
+  .footer-icon-link .app-icon {
+    @apply text-[18px];
   }
 
   .footer-copyright {
@@ -951,11 +979,19 @@
   }
 
   .menu-item {
-    @apply flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-bold hover:bg-slate-100;
+    @apply flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold hover:bg-slate-100;
+  }
+
+  .menu-item .app-icon {
+    @apply shrink-0 text-[15px] text-slate-400;
   }
 
   .menu-item.danger {
     @apply text-red-700 hover:bg-red-50;
+  }
+
+  .menu-item.danger .app-icon {
+    @apply text-red-500;
   }
 
   .quick-create-card,
@@ -997,8 +1033,8 @@
     @apply flex min-h-[58px] min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-minor-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-minor-500/10;
   }
 
-  .quick-input-wrap span {
-    @apply rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-500 shadow-sm;
+  .quick-input-wrap .app-icon {
+    @apply shrink-0 text-[16px] text-slate-400;
   }
 
   .quick-input-wrap input {
@@ -1034,7 +1070,15 @@
   }
 
   .view-switch button {
-    @apply min-h-10 rounded-xl px-4 text-sm font-black text-slate-600 transition hover:bg-white;
+    @apply inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-black text-slate-600 transition hover:bg-white;
+  }
+
+  .view-switch button .app-icon {
+    @apply text-[14px] text-slate-400;
+  }
+
+  .view-switch button.active .app-icon {
+    @apply text-blue-500;
   }
 
   .view-switch button.active {
@@ -1046,15 +1090,19 @@
   }
 
   .collection-filter-panel {
-    @apply mb-5 border border-slate-200 bg-white p-4 lg:grid-cols-[130px_130px_150px_auto_minmax(0,1fr)_90px];
+    @apply mb-5 border border-slate-200 bg-white p-4 lg:grid-cols-[150px_120px_minmax(320px,1fr)_120px];
   }
 
   .collection-filter-panel--category-mode {
-    @apply lg:grid-cols-[130px_150px_180px_auto_minmax(0,1fr)_90px];
+    @apply lg:grid-cols-[150px_minmax(320px,1fr)_120px];
   }
 
   .collection-filter-panel--category-mode-readonly {
-    @apply lg:grid-cols-[130px_150px_auto_minmax(0,1fr)_90px];
+    @apply lg:grid-cols-[150px_minmax(320px,1fr)_120px];
+  }
+
+  .search-filter-field {
+    @apply min-w-0 lg:min-w-[320px];
   }
 
   .filter-field {
@@ -1083,7 +1131,7 @@
   }
 
   .filter-chevron {
-    @apply size-4 shrink-0 text-slate-400 transition-transform duration-200;
+    @apply shrink-0 text-[14px] text-slate-400 transition-transform duration-200;
   }
 
   .filter-chip-button.open .filter-chevron {
@@ -1156,8 +1204,8 @@
     @apply flex min-h-[40px] min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100;
   }
 
-  .filter-input-shell span {
-    @apply hidden rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-400 shadow-sm md:inline-flex;
+  .filter-input-shell .app-icon {
+    @apply hidden shrink-0 text-[15px] text-slate-400 md:inline-block;
   }
 
   .filter-input-shell input {
@@ -1181,7 +1229,11 @@
   }
 
   .selected-chip {
-    @apply rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-200;
+    @apply inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-200;
+  }
+
+  .selected-chip .app-icon {
+    @apply text-[10px] text-slate-400;
   }
 
   .clear-filter-button {
@@ -1234,7 +1286,7 @@
   }
 
   .article-board-head {
-    @apply flex flex-col gap-3 border-b border-slate-200 pb-5 md:flex-row md:items-end md:justify-between;
+    @apply flex flex-col gap-3 border-b border-slate-200 pb-2 md:flex-row md:items-end md:justify-between;
   }
 
   .flat-board {
@@ -1242,11 +1294,11 @@
   }
 
   .timeline-list {
-    @apply grid gap-6;
+    @apply grid gap-0;
   }
 
   .timeline-group h3 {
-    @apply pb-3 text-sm font-black tracking-wide text-slate-500;
+    @apply pt-3 text-sm font-black tracking-wide text-slate-500;
   }
 
   .article-list {
@@ -1281,8 +1333,9 @@
     @apply mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-400;
   }
 
-  .meta-row span {
-    @apply rounded-full bg-slate-50 px-3 py-1.5;
+  .meta-row span,
+  .meta-row .meta-item {
+    @apply inline-flex items-center gap-1 rounded-full bg-slate-50 px-3 py-1.5;
   }
 
   .category-view-board {
@@ -1342,7 +1395,7 @@
   }
 
   .tag-row span {
-    @apply rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600;
+    @apply inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600;
   }
 
   .pagination-bar {

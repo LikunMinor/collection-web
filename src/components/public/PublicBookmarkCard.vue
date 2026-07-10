@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { collectBookmark } from '../../api/bookmarks.js';
+import Icon from '../common/Icon.vue';
 import { sessionStore } from '../../stores/sessionStore.js';
 
 const props = defineProps({
@@ -63,7 +64,8 @@ async function collect() {
     </div>
 
     <div class="public-bookmark-actions">
-      <button class="ghost-button" type="button" @click="collect">
+      <button class="ghost-button nav-link-with-icon" type="button" @click="collect">
+        <Icon name="bookmark" :size="14" />
         {{ sessionStore.user ? '收藏到我的库' : '登录后收藏' }}
       </button>
     </div>

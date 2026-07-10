@@ -1,4 +1,6 @@
 <script setup>
+import Icon from './Icon.vue';
+
 defineProps({
   title: {
     type: String,
@@ -21,7 +23,7 @@ defineEmits(['close']);
   <div v-if="open" class="modal-backdrop">
     <section class="modal" :class="`modal-${size}`">
       <button class="icon-button modal-close" type="button" aria-label="关闭" @click="$emit('close')">
-        X
+        <Icon name="close" :size="18" />
       </button>
       <h2>{{ title }}</h2>
       <slot />

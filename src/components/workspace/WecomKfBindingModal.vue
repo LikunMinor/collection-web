@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, watch } from 'vue';
 
 import { createWecomKfBindingCode } from '../../api/channel-bindings.js';
+import Icon from '../common/Icon.vue';
 import ModalDialog from '../common/ModalDialog.vue';
 
 const props = defineProps({
@@ -150,7 +151,8 @@ onBeforeUnmount(() => {
         <span class="kf-code">{{ state.code }}</span>
         <div class="kf-code-meta">
           <span class="kf-expire">剩余 {{ expiresLabel }}</span>
-          <button class="copy-button" type="button" @click="copyCode">
+          <button class="copy-button kf-copy-button" type="button" @click="copyCode">
+            <Icon name="copy" :size="14" />
             {{ state.copied ? '已复制' : '复制' }}
           </button>
         </div>
@@ -159,15 +161,17 @@ onBeforeUnmount(() => {
       <p v-else-if="state.generating" class="kf-muted">正在生成绑定码...</p>
 
       <div class="modal-actions-row">
-        <button class="secondary-button full-width" type="button" :disabled="state.generating" @click="generateCode">
+        <button class="secondary-button full-width nav-link-with-icon" type="button" :disabled="state.generating" @click="generateCode">
+          <Icon name="refresh" :size="14" />
           {{ state.generating ? '生成中...' : '刷新绑定码' }}
         </button>
         <button
           v-if="KF_ENTRY_URL"
-          class="primary-button full-width"
+          class="primary-button full-width nav-link-with-icon"
           type="button"
           @click="openKfEntry"
         >
+          <Icon name="wechat" :size="14" />
           打开微信客服
         </button>
       </div>
@@ -222,8 +226,18 @@ onBeforeUnmount(() => {
   gap: 0.35rem;
 }
 
-.kf-expire {
+.kf-copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+  height: auto;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgb(203 213 225);
+  border-radius: 0.5rem;
+  background: white;
+  color: rgb(51 65 85);
   font-size: 0.8rem;
-  color: rgb(100 116 139);
+  font-weight: 700;
 }
 </style>

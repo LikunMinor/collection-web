@@ -14,6 +14,7 @@ import {
 } from '../api/bookmarks.js';
 import { createCategory, listCategories } from '../api/categories.js';
 import FormSelect from '../components/common/FormSelect.vue';
+import Icon from '../components/common/Icon.vue';
 import ModalDialog from '../components/common/ModalDialog.vue';
 import SummarizeLoadingOverlay from '../components/common/SummarizeLoadingOverlay.vue';
 import WecomKfBindingModal from '../components/workspace/WecomKfBindingModal.vue';
@@ -680,7 +681,7 @@ watch(
 
     <section class="quick-create-card refined-create-card">
       <div class="quick-create-copy">
-        <span class="quick-create-icon">AI</span>
+        <span class="quick-create-icon"><Icon name="addbtn" :size="22" /></span>
         <div>
           <p class="eyebrow">Quick Capture</p>
           <h2>新增收藏</h2>
@@ -690,7 +691,7 @@ watch(
 
       <form class="quick-create-form" @submit.prevent="submitNewBookmark">
         <div class="quick-input-wrap">
-          <span>URL</span>
+          <Icon name="link" :size="16" />
           <input v-model="state.addUrl" type="url" placeholder="https://example.com/article" required />
         </div>
         <button class="primary-button quick-submit-button" type="submit" :disabled="state.summarizing">
@@ -714,11 +715,12 @@ watch(
         <div class="collection-actions">
           <button
             v-if="state.viewMode === 'category'"
-            class="secondary-button"
+            class="secondary-button nav-link-with-icon"
             type="button"
             @click="state.categoryCreateModalOpen = true"
           >
-            + 新增分类
+            <Icon name="plus" :size="14" />
+            新增分类
           </button>
           <div class="view-switch">
             <button
@@ -726,6 +728,7 @@ watch(
               :class="{ active: state.viewMode === 'time' }"
               @click="setViewMode('time')"
             >
+              <Icon name="clock" :size="14" />
               时间视图
             </button>
             <button
@@ -733,6 +736,7 @@ watch(
               :class="{ active: state.viewMode === 'category' }"
               @click="setViewMode('category')"
             >
+              <Icon name="folder" :size="14" />
               分类视图
             </button>
           </div>
